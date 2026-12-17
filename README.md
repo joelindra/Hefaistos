@@ -1,156 +1,214 @@
-# ⚒️ **Hefaistos v5.4.5** — The Blacksmith of Burp Suite
+# Hefaistos v5.6.0
 
-<div align="center">
-  <img width="720" alt="Hefaistos Cyberpunk Overview" src="https://github.com/user-attachments/assets/4d7f49ff-5bbc-4e0a-b639-b34acd801ced" />
-  <br /><br />
-  <p><i>Forging precision weapons to uncover hidden vulnerabilities, automate attack workflows, and dominate the application security landscape.</i></p>
+Hefaistos adalah ekstensi Java untuk Burp Suite. Enam tabnya menyatukan tampilan HTTP, analisis JSON Web Token (JWT), pengelolaan koleksi, pengaturan trafik, privasi sesi, dan pemeriksaan versi.
 
-  [![Version](https://img.shields.io/badge/version-5.4.0-blueviolet?style=for-the-badge&logoColor=white)](https://github.com/joelindra/Hefaistos)
-  [![Burp Suite](https://img.shields.io/badge/Burp%20Suite-Compatible-brightgreen?style=for-the-badge&logo=burpsuite)](https://portswigger.net/burp)
-  [![Java](https://img.shields.io/badge/Java-11%2B-orange?style=for-the-badge&logo=openjdk)](https://openjdk.org/)
-  [![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](https://github.com/joelindra/Hefaistos/blob/main/LICENSE)
-  [![Downloads](https://img.shields.io/github/downloads/joelindra/Hefaistos/total?color=ff69b4&style=for-the-badge&logo=github)](https://github.com/joelindra/Hefaistos/releases/latest)
-</div>
+**Status versi** — `v5.6.0` adalah versi kode sumber di repositori ini. Untuk mengetahui versi yang sedang berjalan, lihat **Update → Current Version**. Mengubah nomor versi di repositori tidak mengubah JAR yang sudah dimuat Burp.
 
----
+[Daftar fitur](#daftar-fitur) · [Alur data](#alur-data) · [Privasi dan retensi](#privasi-dan-retensi) · [Pembaruan](#pembaruan) · [Pemecahan masalah](#pemecahan-masalah) · [Struktur proyek](#struktur-proyek) · [Changelog](CHANGELOG.md)
 
-## 🔥 **Overview**
+> Gunakan hanya pada sistem yang Anda kelola atau yang telah memberikan izin pengujian. Permintaan HTTP, JWT, log, dan koleksi dapat memuat kredensial atau data pribadi. Gunakan data contoh saat membagikan tangkapan layar atau laporan.
 
-**Hefaistos** is an advanced, high-performance security extension for **Burp Suite** engineered for modern penetration testers, red teamers, and bug bounty researchers. Named after the mythical blacksmith of the gods, Hefaistos transforms everyday HTTP traffic into automated, targeted attack vectors.
+## Daftar fitur
 
-Combining a sleek cyberpunk interface with enterprise-grade testing engines, Hefaistos accelerates security assessments across API endpoints, authentication mechanisms, token security, and multi-vector fuzzing campaigns.
+| Tab | Isi utama | Hal yang perlu diperhatikan |
+| --- | --- | --- |
+| **Forge** | Tampilan HTTP, konfigurasi pengujian, pustaka data, hasil dan statistik | Sebagian preferensi tersimpan di Burp. Ekspor permintaan mentah dapat membuat berkas sensitif. |
+| **Hammer** | Editor JWT, header, payload, status tanda tangan dan analisis struktur | Token yang dapat dibaca belum tentu memiliki tanda tangan yang valid. |
+| **Misc** | DigiPwn, MyReshaper, pengaturan transport HTTP dan log | Kedua pengolah trafik memiliki batas cakupan tersendiri dan mulai dalam keadaan nonaktif. |
+| **xRepeater** | cURL, koleksi Postman, variabel, penampil pesan dan riwayat | Menyembunyikan nilai di layar tidak menghapus data dari berkas asal. |
+| **Privacy & Health** | Pembersihan sesi, batas retensi, status JVM dan diagnostik | Batas baru dapat langsung menghapus entri paling lama. |
+| **Update** | Versi terpasang dan pemeriksaan rilis stabil di GitHub | Pemeriksaan dilakukan atas permintaan pengguna. |
 
----
+### Peta navigasi
 
-## ⚡ **The Arsenal**
-
+```mermaid
+flowchart LR
+    Home["Hefaistos"] --> F["Forge"]
+    Home --> H["Hammer"]
+    Home --> M["Misc"]
+    Home --> X["xRepeater"]
+    Home --> P["Privacy & Health"]
+    Home --> U["Update"]
+    F --> F1["HTTP dan hasil"]
+    H --> H1["Editor JWT"]
+    M --> M1["Trafik dan log"]
+    X --> X1["Koleksi dan riwayat"]
+    P --> P1["Sesi dan retensi"]
+    U --> U1["Versi stabil"]
 ```
- ┌─────────────────────────────────────────────────────────────────────────┐
- │                            HEFAISTOS SUITE                              │
- ├──────────────┬──────────────┬──────────────┬──────────────┬─────────────┤
- │   ⚔️ FORGE   │   🔨 HAMMER  │ 🔌 xREPEATER │   🧰 MISC    │  🔄 UPDATE  │
- │  Fuzzing &   │     JWT      │  cURL & API  │  Reshapers & │   In-App    │
- │ Auto-Attacks │ Exploitation │  Runner Hub  │ Calculators  │  Auto-Sync  │
- └──────────────┴──────────────┴──────────────┴──────────────┴─────────────┘
+
+Header menampilkan tab, status pengolah trafik, dan **Stop activities** dalam satu baris. Pada jendela sempit, teks status dipersingkat. Arahkan kursor ke status untuk membaca detailnya. Tema mengikuti Burp. Editor pesan bawaan Burp dapat memiliki warna dan kontrol yang berbeda.
+
+### Forge
+
+- **Fuzzer** menampilkan konfigurasi permintaan, tabel hasil, filter, statistik, serta perbandingan permintaan dan respons asli dengan versi yang diubah.
+- **Attack** mengelompokkan pengaturan umum dan khusus. Daftar pengaturan dapat dicari dan tata letaknya menyesuaikan lebar panel.
+- **Payloads** menampilkan kategori, editor teks, jumlah entri, direktori dan daftar berkas lokal.
+- **Ekspor dan integrasi eksternal** mencakup ekspor hasil serta integrasi SQLmap. Keduanya memiliki dampak privasi berbeda. Permintaan HTTP mentah dapat membawa cookie, header otorisasi, dan isi formulir ke disk atau proses lain.
+
+### Hammer
+
+**JWT editor** menampilkan token tersandi, header dan payload hasil dekode, ringkasan analisis, serta token hasil suntingan. Panel juga menyediakan status algoritme dan tanda tangan, salinan hasil, serta pengembalian suntingan ke kondisi awal.
+
+**Security tests** mengelompokkan pemeriksaan terkait struktur JWT, referensi kunci, algoritme dan kekuatan rahasia. Panel keluaran menyajikan status dan catatan proses. Perlakukan token, kunci, isi clipboard, dan berkas log sebagai data sensitif.
+
+### Misc
+
+| Bagian | Fungsi |
+| --- | --- |
+| **DigiPwn** | Pengolahan enkripsi dan dekripsi trafik yang memenuhi kebijakan cakupan. |
+| **MyReshaper** | Pengelolaan kunci sesi dan pilihan algoritme tanda tangan. Kolom kunci disamarkan. |
+| **Transport HTTP** | Preferensi koneksi HTTP/1 dan HTTP/2, ALPN, normalisasi akhir baris, serta penanganan header koneksi. |
+| **Log** | Catatan aktivitas dengan batas jumlah baris dan kontrol pembersihan. |
+
+**Burp scope** mengikuti cakupan yang ditetapkan di Burp. **Local only** membatasi tujuan ke alamat loopback literal dengan protokol dan port yang sesuai. Tujuan yang tidak dapat diverifikasi ditolak. Melepas centang pembatas cakupan tidak memberikan akses ke semua tujuan.
+
+### xRepeater
+
+- **cURL** menyediakan editor perintah, penghitung karakter, status, dan penampil permintaan serta respons. Tampilan **Tabs** dan **Split** memakai pesan yang sama.
+- **Postman collection** menampilkan daftar endpoint, metode, nama, URL dan pilihan baris. Checkbox di kepala tabel mencerminkan status pilihan seluruh daftar.
+- **Variables** menampilkan nama variabel dalam mode hanya baca. Nilainya disembunyikan dari tampilan.
+- **History** menampilkan metode, nama, dan status. Riwayat ini terpisah dari riwayat Burp.
+
+| Batas impor koleksi JSON | Nilai maksimum |
+| --- | ---: |
+| Ukuran berkas | 5 MiB |
+| Entri permintaan | 2.000 |
+| Variabel koleksi | 2.000 |
+| Kedalaman folder | 32 tingkat |
+
+Koleksi baru diperiksa sebelum menggantikan koleksi aktif. Jika validasi gagal, tabel sebelumnya tetap tersedia. Jika penggantian berhasil, riwayat koleksi sebelumnya dibersihkan.
+
+## Alur data
+
+Diagram ini membedakan lokasi data agar Anda bisa menentukan apa yang perlu dibersihkan setelah sesi selesai.
+
+```mermaid
+flowchart LR
+    App["Hefaistos"] --> Session["Memori sesi"]
+    App --> Prefs["Pengaturan ekstensi di Burp"]
+    App --> Files["Berkas lokal"]
+    App --> Outside["Di luar ekstensi"]
+    Session --> S1["Kunci sesi, log dan riwayat"] --> Clear["Bersihkan sesuai tab"]
+    Prefs --> S2["Preferensi dan batas retensi"] --> Saved["Bertahan antarsesi"]
+    Files --> S3["Ekspor dan diagnostik"] --> Review["Periksa secara terpisah"]
+    Outside --> S4["Clipboard dan riwayat Burp"] --> Review
 ```
 
----
+| Lokasi | Masa simpan dan cakupan |
+| --- | --- |
+| Memori sesi | Kunci MyReshaper yang diterapkan untuk sesi, log Misc, koleksi dan riwayat xRepeater dapat dibersihkan melalui **Privacy & Health**. |
+| Pengaturan Burp | Preferensi Forge dapat mencakup teks konfigurasi, isi pustaka data, jalur dan pengaturan eksternal. Pilihan algoritme serta batas retensi juga dapat bertahan antarsesi. Jangan masukkan rahasia ke preferensi. |
+| Disk | Berkas koleksi asal, laporan dan ekspor yang disimpan pengguna tetap berada di disk. Pembersihan berkas sementara hanya berlaku untuk ekspor yang memenuhi syarat. Kegagalan aplikasi dapat meninggalkan berkas. |
+| Luar ekstensi | Clipboard, riwayat Burp, salinan cadangan dan proses eksternal memiliki siklus hidup sendiri. |
 
-### 1. ⚔️ **Forge** — Advanced HTTP Fuzzer & Attack Automation
-A multi-threaded, target-aware fuzzing engine built for high-velocity injection and vulnerability discovery.
+Forge memeriksa perubahan preferensi setiap 30 detik, saat berpindah tab utama, dan ketika ekstensi dilepas. Penyimpanan otomatis melewati konfigurasi yang tidak berubah. Jika pemuatan konfigurasi gagal, penyimpanan otomatis ditangguhkan untuk melindungi data sebelumnya.
 
-#### 🎯 **Target & Execution Engine**
-- **Multi-Target Workspace**: Manage multiple request targets simultaneously with custom color-coded tabs.
-- **Marker & Markerless Fuzzing**: Target positional injection markers (`§...§`) or run fully automated markerless attack suites.
-- **Smart Baseline Comparison**: Evaluates status codes, response lengths, reflection grep matches, and response diffs against clean baselines.
-- **WAF Evasion & Throttling**: Granular control over requests per minute (RPM), concurrency threads, and inter-request delays.
+## Privasi dan retensi
 
-#### 🛡️ **Automated Attack Cards (No Marker)**
-- **MA & PT (Mass Assignment & Parameter Testing)**:
-  - Automatically parses and extracts all unique parameters from response bodies (JSON schemas, HTML `<input>`, `<textarea>`, `<select>`, and URL query strings).
-  - Intelligently mutates parameter values: appends `"Hades"` to string/character values and `"1337"` to numeric/digit values.
-  - Generates dedicated 1-to-1 test requests per unique parameter, dynamically injecting mutated payloads into JSON bodies, Form URL-encoded bodies, or URL query parameters.
-- **Blind XSS on Referer**: Injects out-of-band Blind XSS callbacks across Referer and routing headers.
-- **Edit Authentication**: Tests privilege escalation and authentication bypass through Bearer token manipulation, header stripping, and credential corruption.
-- **Parameter Pollution (HPP)**: Evaluates backend parameter precedence and collision vulnerabilities.
-- **Broken Authentication**: Probes endpoint access control against stripped or invalid authorization states.
-- **Host Header Injection**: Tests for password-reset poisoning, cache poisoning, and internal SSRF routing via custom Host and X-Forwarded headers.
-- **Unwanted HTTP Method**: Tests unsupported and dangerous HTTP verbs (`OPTIONS`, `PUT`, `DELETE`, `TRACE`, `CONNECT`, `PATCH`).
-- **Verbose Error Analysis**: Delivers targeted payloads to provoke detailed stack traces, database errors, and debug disclosures.
+### Memilih tindakan pembersihan
 
-#### 💣 **Marker-Based Payload Suites**
-- **Injection Categories**: SQL Injection (Error, Boolean, Time, Union), XSS (DOM, Reflected, Event Handlers), SSTI (Jinja, Twig, Freemarker, etc.), Command Injection, LDAP Injection, XML External Entity (XXE), and Unsafe Deserialization.
-- **Traversal & Redirection**: Directory / Path Traversal, Open Redirect, and CRLF Injection.
-- **Custom Payload Sets**: Load custom wordlists, multi-positional payload sets, and specialized attack dictionaries.
+| Kontrol | Dampak | Yang tetap ada |
+| --- | --- | --- |
+| **Stop activities** | Meminta pembatalan pekerjaan ekstensi, menonaktifkan kedua pengolah trafik dan membatalkan pemeriksaan pembaruan. | Data sesi, permintaan yang sudah diteruskan ke Burp, dan proses eksternal dapat tetap ada. |
+| **Clear logs** | Membersihkan log Misc. | Riwayat xRepeater dan pengaturan. |
+| **Clear history** | Membersihkan riwayat xRepeater. | Koleksi yang sedang terbuka dan log Misc. |
+| **Clear Misc and xRepeater** | Setelah konfirmasi, menonaktifkan pengolah trafik, mengembalikan cakupan awal, membersihkan kunci sesi, log, koleksi, riwayat dan tampilan pesan xRepeater. | Data Forge dan Hammer, clipboard, berkas eksternal dan riwayat Burp. |
+| **Delete legacy keys** | Setelah konfirmasi, menghapus pengaturan kunci MyReshaper dari versi lama. | Kunci sesi yang sedang dipakai dan cadangan di luar ekstensi. |
 
----
+Kunci lama tidak dimuat kembali ke tabel sesi. Jika kontrol penghapusan kunci lama nonaktif, pengaturan lama mungkin sudah tidak ada. Pembersihan antarmuka tidak menjamin penghapusan fisik dari memori JVM, disk, atau cadangan.
 
-### 2. 🔨 **Hammer** — Ultimate JWT Toolkit
-A dedicated suite for inspecting, tampering, and cracking JSON Web Tokens (JWT).
+### Batas retensi
 
-- **Real-Time Token Inspector**: Visual decoder with formatted JSON tree editing for JWT Headers and Claims.
-- **Algorithm Confusion Attacks**: Automated testing for `RS256` $\to$ `HS256` key confusion using public keys / X.509 certificates.
-- **Signature Bypass**: One-click generation of `None` algorithm tokens and stripped signature attacks.
-- **Header Injection Vectors**: Automated injection tests for `jwk`, `jku`, `x5u`, and `kid` directory traversal vectors.
-- **High-Speed Secret Cracker**: Multi-threaded dictionary brute-force engine for cracking HMAC secrets (`HS256`, `HS384`, `HS512`).
-- **Collaborator Integration**: Out-of-band interaction testing for SSRF and blind token validation flaws.
+| Pengaturan | Nilai awal | Rentang |
+| --- | ---: | ---: |
+| **Misc log lines** | 1.000 baris | 1–5.000 |
+| **History rows** | 500 baris | 1–5.000 |
 
----
+Gunakan **Import limits** untuk memuat draf atau ubah angka langsung. **Pending changes** berarti nilai belum berlaku. **Reset draft** mengisi kembali angka awal. **Apply limits** menyimpan dan menerapkan draf. **Export applied limits** mengekspor nilai yang sudah berlaku, termasuk saat ada draf baru.
 
-### 3. 🔌 **xRepeater** — Request Workstation & API Runner
-A streamlined dual-pane workstation designed for rapid command conversion and bulk API testing.
+> **Contoh** — Jika riwayat berisi 450 baris dan batas diturunkan menjadi 300, menekan **Apply limits** langsung menghapus 150 baris tertua. Menaikkan batas kembali tidak memulihkan baris tersebut.
 
-- **Curl to Repeater**:
-  - Convert raw `curl` commands into structured HTTP requests instantly.
-  - Automatically parses methods, headers, Basic/Bearer authentication, JSON bodies, form data, and query strings.
-  - Live preview and direct dispatch to Burp Proxy or Burp Repeater.
-- **Postman Collection Runner**:
-  - Native `.json` Postman collection importer supporting nested folder structures.
-  - Automatic `{{variable}}` environment resolution.
-  - Interactive checkbox table to select specific endpoints or entire collections.
-  - **Batch Execution**: Dispatch selected requests to Burp Repeater or fire them through the Burp Proxy with live history logging (Status, Method, URL, Name).
+```mermaid
+flowchart TD
+    Input["Edit angka atau impor JSON"] --> Draft["Draf"]
+    Reset["Reset draft"] --> Draft
+    Draft --> Apply["Apply limits"]
+    Apply --> Saved{"Valid dan tersimpan?"}
+    Saved -->|Tidak| Keep["Batas aktif tetap berlaku"]
+    Saved -->|Ya| Active["Applied"]
+    Active --> Trim["Pangkas entri terlama bila melebihi batas"]
+    Active --> Export["Export applied limits"]
+```
 
----
+Berkas `hefaistos-limits.json` memakai UTF-8 dan berukuran maksimum 4 KiB saat diimpor. Isinya harus tepat tiga properti. Nilai `schema` harus berupa bilangan bulat `1`, sedangkan `logs` dan `history` harus berupa bilangan bulat dalam rentang tabel.
 
-### 4. 🧰 **Misc** — Traffic Reshaping & Security Utilities
-Auxiliary tools and dynamic traffic manipulation handlers.
+```json
+{
+  "schema": 1,
+  "logs": 1000,
+  "history": 500
+}
+```
 
-- **MyReshaper Traffic Handler**: Rule-based request and response rewriting using regex pattern matching and header modifications.
-- **DigiPwn Traffic Handler**: Automatic interceptor and payload transformer for specialized assessments.
-- **Security Calculators**: Full implementation of **CVSS v3.1** and **CVSS v4.0** scoring metrics with vector string generators.
-- **Cryptographic Tools**: Real-time hash calculation (MD5, SHA-1, SHA-256, SHA-512) and encoding/decoding utilities.
+### Diagnostik
 
----
+**System health** memperbarui tampilan setiap dua detik selama tab terlihat. **Export diagnostics** membuat `hefaistos-health.json` yang memuat enam properti berikut.
 
-### 5. 🔄 **Update** — In-App System Updater
-Seamlessly stay up-to-date with official releases directly inside Burp Suite.
+| Properti | Arti |
+| --- | --- |
+| `version`, `java` | Versi ekstensi dan Java yang sedang berjalan. |
+| `usedMiB`, `maxMiB` | Memori heap JVM yang terpakai dan batas maksimumnya dalam MiB. |
+| `handlersEnabled` | Apakah setidaknya satu pengolah trafik aktif. |
+| `forgePreferences` | Status penyimpanan preferensi Forge. |
 
-- **One-Click Check**: Real-time release comparison against the latest GitHub version.
-- **Automated Download**: Download new versions directly within the UI.
-- **Live Reload**: Unload and update the extension seamlessly without restarting Burp Suite.
+Laporan ini tidak menyertakan isi permintaan, respons, kunci sesi, maupun nilai variabel koleksi. Periksa metadata sebelum membagikannya. Ekspor diagnostik dan retensi membutuhkan nama berkas yang belum digunakan.
 
----
+## Pembaruan
 
-## 🚀 **Quick Start**
+Tab **Update** menampilkan **Current Version** dari ekstensi yang sedang dimuat. **Check for Updates** meminta metadata rilis stabil terbaru dari [GitHub Releases](https://github.com/joelindra/Hefaistos/releases). **View on GitHub** membuka halaman rilis di peramban.
 
-1. **Download**: Grab the latest `Hefaistos.jar` from [Releases](https://github.com/joelindra/Hefaistos/releases/latest).
-2. **Install in Burp Suite**:
-   - Go to `Extensions` $\rightarrow$ `Installed` $\rightarrow$ `Add`.
-   - Select `Java` as the extension type.
-   - Choose `Hefaistos.jar` and click `Next`.
-3. **Launch**:
-   - Access the **Hefaistos** tab from the top navigation bar.
-   - Right-click any HTTP request in Proxy, Repeater, or Target $\rightarrow$ **Send to Hefaistos** $\rightarrow$ **Forge** / **Hammer**.
+```mermaid
+flowchart TD
+    Check["Check for Updates"] --> Meta{"Rilis stabil valid?"}
+    Meta -->|Tidak| Unknown["Versi terbaru belum dapat diverifikasi"]
+    Meta -->|Ya| Newer{"Lebih baru?"}
+    Newer -->|Ya| Available["Pembaruan tersedia"]
+    Newer -->|Tidak| Current["Tidak ada versi stabil yang lebih baru"]
+    Check -->|Dibatalkan| Cancelled["Pemeriksaan dihentikan"]
+```
 
----
+Draf dan prarilis tidak dianggap rilis stabil. Pemeriksaan versi tidak mengunduh atau mengganti JAR, tidak memverifikasi tanda tangan artefak, dan tidak melakukan pemulihan versi otomatis.
 
-## ⚙️ **Requirements & Compatibility**
+## Pemecahan masalah
 
-| Requirement | Supported Version |
-|:---|:---|
-| **Java Runtime** | OpenJDK 11 or higher (Java 17 / 21 fully supported) |
-| **Burp Suite** | Burp Suite Professional / Community Edition (2023.4+) |
-| **Operating System** | Windows, Linux, macOS |
+| Gejala | Penjelasan dan pemeriksaan |
+| --- | --- |
+| Versi di layar berbeda dari README | Bandingkan **Current Version** dengan `version` pada diagnostik. Keduanya menunjukkan versi yang dimuat. Nomor pada README menunjukkan versi sumber. |
+| Layar menampilkan `vUNKNOWN` | Metadata versi tidak terbaca. Periksa keberadaan dan format [config.yaml](src/main/resources/config.yaml). |
+| Warna tampak berbeda setelah tema berubah | Bedakan komponen ekstensi dari editor bawaan Burp. Catat versi Java, tema, skala layar dan urutan perubahan tema saat melaporkan masalah. |
+| Impor koleksi ditolak | Periksa struktur JSON dan batas pada bagian [xRepeater](#xrepeater). Kegagalan impor tidak mengganti tabel yang sudah aktif. |
+| Angka retensi belum berubah | Periksa indikator **Pending changes** dan pastikan nilai berupa bilangan bulat yang diizinkan. |
+| Ekspor diagnostik atau retensi gagal | Pilih lokasi yang dapat ditulis dan nama berkas baru. |
+| **Load failed - autosave suspended** | Preferensi lama gagal dibaca. Simpan salinan data yang masih diperlukan sebelum mengganti konfigurasi secara manual. |
+| **Unavailable** pada Update | Versi stabil terbaru belum berhasil diverifikasi. Status ini tidak menyatakan bahwa versi saat ini sudah paling baru. |
 
----
+## Struktur proyek
 
-## 📋 **Workspace Matrix**
+Proyek menggunakan Java Swing, Maven, dan Burp Extender API. [POM](pom.xml) menetapkan target kompilasi Java 11 dan dependensi API Burp 2.3 dengan cakupan `provided`. Versi Java yang diperlukan oleh aplikasi Burp dapat berbeda dari target kompilasi ekstensi.
 
-| Tab | Primary Capabilities |
-|:---|:---|
-| ⚔️ **Forge** | Multi-target HTTP fuzzer, **MA & PT**, automated attack cards, marker-based injections |
-| 🔨 **Hammer** | JWT decoding, algorithm confusion, header injection, HMAC dictionary cracking |
-| 🔌 **xRepeater** | cURL command converter, Postman collection batch runner, history logger |
-| 🧰 **Misc** | MyReshaper & DigiPwn handlers, CVSS v3.1/v4.0 calculators, hash tools |
-| 🔄 **Update** | Version checker and in-app automated updater |
+| Lokasi | Tanggung jawab |
+| --- | --- |
+| [core](src/main/java/burp/core) | Siklus hidup ekstensi, registrasi tab, konfigurasi, dan pengelolaan ekspor. |
+| [panels](src/main/java/burp/panels) | Enam panel utama dan perbandingan versi rilis. |
+| [ui](src/main/java/burp/ui) | Navigasi, tata letak adaptif, serta penerapan warna komponen Swing. |
+| [utils](src/main/java/burp/utils) | Tema, batas cakupan, validasi, pengelolaan sumber daya dan utilitas data. |
+| [config.yaml](src/main/resources/config.yaml) | Nomor versi yang dibaca [ConfigManager](src/main/java/burp/core/ConfigManager.java). |
+| [Pengujian](src/test/java/burp) | Tes regresi antarmuka, privasi, retensi, metadata rilis, cakupan dan pembersihan berkas. |
+| [Changelog](CHANGELOG.md) | Riwayat perubahan per versi. |
 
----
+Nomor proyek di `pom.xml` dan nilai `version` di `config.yaml` harus sama, tanpa awalan `v`. [BurpExtender](src/main/java/burp/core/BurpExtender.java) menambahkan awalan tersebut untuk tampilan versi dan diagnostik.
 
-## 📄 **License**
+## Lisensi
 
-This project is licensed under the **[MIT License](LICENSE)**.
-
-<div align="center">
-  <br>
-  <b>⚒️ Forged for Excellence. Engineered for Impact. 🔥</b>
-</div>
+Dokumentasi sebelumnya menyebut MIT License dan hak cipta © 2026 Hefaistos Security Suite. Berkas `LICENSE` belum tersedia di repositori ini. Konfirmasikan ketentuan lisensi kepada pemilik proyek sebelum mendistribusikan ulang.
